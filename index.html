@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>八字 × 衣著增運系統</title>
+  <style>
+    :root {
+      --bg: #F7F4EF;
+      --panel: #FFFDF9;
+      --panel-2: #F4EEE5;
+      --line: #E7DED2;
+      --text: #3E3A36;
+      --muted: #7A746D;
+      --accent: #C6A77D;
+      --accent-2: #E8D6BF;
+      --good: #6B705C;
+      --warn: #B48A5A;
+      --bad: #9C6B5A;
+      --shadow: 0 18px 50px rgba(62,58,54,.08);
+      --shadow-soft: 0 8px 24px rgba(62,58,54,.05);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(198,167,125,.18), transparent 26%),
+        radial-gradient(circle at top left, rgba(107,112,92,.10), transparent 24%),
+        linear-gradient(180deg, #FBF8F3 0%, #F7F4EF 100%);
+      line-height: 1.5;
+    }
+
+    .wrap { width: min(1240px, calc(100% - 28px)); margin: 24px auto 56px; }
+
+    .hero, .main-grid, .double-grid, .outfit-grid, .four-pillars, .metrics {
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero { grid-template-columns: 1.2fr .95fr; margin-bottom: 20px; }
+    .main-grid { grid-template-columns: 400px 1fr; align-items: start; }
+    .double-grid { grid-template-columns: 1fr; }
+    .four-pillars { grid-template-columns: repeat(4, 1fr); }
+    .metrics { grid-template-columns: repeat(5, minmax(120px, 1fr)); }
+    .outfit-grid { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,251,245,.98));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      backdrop-filter: blur(8px);
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.05; margin: 6px 0 12px; }
+    h2 { font-size: 22px; margin-bottom: 14px; }
+    h3 { font-size: 18px; margin-bottom: 10px; }
+    h4 { font-size: 16px; margin-bottom: 10px; }
+    .subtitle, .muted { color: var(--muted); }
+    .subtitle { max-width: 60ch; }
+
+    .pill-row, .tag-row, .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill, .chip {
+      border-radius: 999px;
+      border: 1px solid #E7DED2;
+      background: #F8F3EC;
+      color: var(--muted);
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .chip { color: var(--text); font-size: 14px; }
+
+    .form-grid, .stack { display: grid; gap: 14px; }
+    .inline-2, .inline-3, .inline-4 { display: grid; gap: 12px; }
+    .inline-2 { grid-template-columns: 1fr 1fr; }
+    .inline-3 { grid-template-columns: repeat(3, 1fr); }
+    .inline-4 { grid-template-columns: repeat(4, 1fr); }
+
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 7px; }
+    select, input, button {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #FFFCF8;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+    select:focus, input:focus {
+      border-color: rgba(198,167,125,.9);
+      box-shadow: 0 0 0 4px rgba(198,167,125,.16);
+    }
+
+    .toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      background: #F8F3EC;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .toggle button {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle button.active {
+      background: linear-gradient(180deg, #E8D6BF, #D8C3A5);
+      color: #3E3A36;
+      border: 1px solid rgba(198,167,125,.42);
+    }
+
+    .segmented {
+      display: flex; gap: 8px; padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 18px; background: #F8F3EC;
+    }
+    .segmented button {
+      width: auto; flex: 1; background: transparent; border: 0; color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .segmented button.active {
+      background: rgba(107,112,92,.14); color: #3E3A36; border: 1px solid rgba(107,112,92,.28);
+      border-radius: 12px;
+    }
+
+    .btn-row { display: flex; gap: 10px; }
+    .btn-primary, .btn-secondary { font-weight: 800; cursor: pointer; transition: transform .18s ease; }
+    .btn-primary { background: linear-gradient(180deg, var(--accent-2), var(--accent)); color: #3E3A36; border: 0; box-shadow: var(--shadow-soft); }
+    .btn-secondary { background: #FFFCF8; border: 1px solid var(--line); color: var(--text); }
+    .btn-primary:hover, .btn-secondary:hover { transform: translateY(-1px); }
+
+    .soft-box, .notes, .mirror-box {
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: #FAF6F0;
+      border: 1px solid #EDE4D9;
+    }
+    .notes { color: var(--muted); font-size: 13px; }
+    .mirror-box strong { color: #6B705C; }
+    .mirror-box .line { margin-top: 8px; color: var(--muted); }
+
+    .headline {
+      display: flex; justify-content: space-between; gap: 16px; align-items: start; margin-bottom: 16px;
+    }
+
+    .pillar, .metric, .outfit-card {
+      background: linear-gradient(180deg, #F8F2EA, #F3ECE2);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .pillar { text-align: center; }
+    .pillar-title, .metric .key { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .pillar-value { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
+    .metric .num { font-size: 24px; font-weight: 800; }
+    .metric .state { font-size: 12px; margin-top: 6px; }
+    .state-low { color: var(--warn); }
+    .state-ok { color: var(--good); }
+    .state-high { color: var(--bad); }
+
+    ul.clean { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .paragraphs { display: grid; gap: 14px; }
+    .paragraph-card {
+      border-radius: 18px;
+      padding: 16px;
+      background: #FAF6F0;
+      border: 1px solid #EDE4D9;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: pre-wrap; word-break: break-word;
+      background: #F8F3EC; border: 1px solid var(--line); border-radius: 18px; padding: 16px; font-size: 13px;
+    }
+    .hidden { display: none !important; }
+    .small { font-size: 12px; }
+
+    .double-grid > *,
+    .metrics > *,
+    .outfit-grid > * {
+      min-width: 0;
+    }
+
+    .result-section { width: 100%; min-width: 0; }
+    .metrics, .outfit-grid { width: 100%; align-items: stretch; }
+    .metrics .metric, .outfit-grid .outfit-card { width: 100%; }
+
+
+    .hero .card:first-child {
+      background: linear-gradient(135deg, #FFFDF9 0%, #F6EFE4 100%);
+    }
+    .hero .card:last-child {
+      background: linear-gradient(135deg, #FCF8F2 0%, #F4EEE5 100%);
+    }
+    .card h2, .card h3 { letter-spacing: .01em; }
+    .subtitle { font-size: 16px; color: #5F5953; }
+    .btn-primary, .btn-secondary, select, input { min-height: 48px; }
+    .outfit-card h4, .metric .num, .pillar-value { color: #3A352F; }
+
+    @media (max-width: 1040px) {
+      .hero, .main-grid, .double-grid { grid-template-columns: 1fr; }
+      .four-pillars { grid-template-columns: repeat(2, 1fr); }
+      .metrics { grid-template-columns: repeat(3, minmax(120px, 1fr)); }
+      .outfit-grid { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .inline-2, .inline-3, .inline-4, .four-pillars, .metrics, .outfit-grid { grid-template-columns: 1fr; }
+      .headline, .btn-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="card">
+        <h1>八字 × 衣著增運系統</h1>
+        <p class="subtitle">
+          輸入你的出生年月日時，系統可根據你的增運要求建議最適合的衣著配色。
+        </p>
+      </div>
+      <div class="card">
+        <h2>系統規則摘要</h2>
+        <div class="tag-row">
+          <span class="pill">年柱：立春分界</span>
+          <span class="pill">月柱：節氣切換</span>
+          <span class="pill">五行：只計表面 8 字</span>
+          <span class="pill">支援新曆 / 農曆內部切換</span>
+          <span class="pill">支援精確時間 / 只知時辰</span>
+        </div>
+        <div class="notes" style="margin-top:14px;">
+          新舊曆切換時，輸入欄位內容不會被改寫；系統只改變「如何解讀」該組年月日時，並同步顯示另一種曆法對照結果。
+        </div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <aside class="card">
+        <h2>輸入資料</h2>
+        <div class="form-grid">
+          <div>
+            <label>曆法解讀方式</label>
+            <div class="toggle">
+              <button id="solarBtn" class="active" type="button">新曆</button>
+              <button id="lunarBtn" type="button">農曆</button>
+            </div>
+          </div>
+
+          <div class="inline-3">
+            <div>
+              <label for="yearSelect">出生年</label>
+              <select id="yearSelect"></select>
+            </div>
+            <div>
+              <label for="monthSelect">出生月</label>
+              <select id="monthSelect"></select>
+            </div>
+            <div>
+              <label for="daySelect">出生日</label>
+              <select id="daySelect"></select>
+            </div>
+          </div>
+
+          <div>
+            <label>出生時間模式</label>
+            <div class="segmented">
+              <button id="exactTimeBtn" class="active" type="button">精確時間</button>
+              <button id="shichenBtn" type="button">只知時辰</button>
+            </div>
+          </div>
+
+          <div id="exactTimeFields" class="inline-2">
+            <div>
+              <label for="hourSelect">小時</label>
+              <select id="hourSelect"></select>
+            </div>
+            <div>
+              <label for="minuteSelect">分鐘</label>
+              <select id="minuteSelect"></select>
+            </div>
+          </div>
+
+          <div id="shichenFields" class="hidden">
+            <label for="shichenSelect">時辰</label>
+            <select id="shichenSelect"></select>
+            <div class="notes" style="margin-top:10px;">
+              若只知道「申時、巳時」等時辰，系統會以該時辰的中位時間作排盤計算，用作穩定得到時柱與五行分布。
+            </div>
+          </div>
+
+          <div>
+            <label for="timezone">出生地時區</label>
+            <select id="timezone">
+              <option value="Asia/Hong_Kong" selected>Asia/Hong_Kong</option>
+              <option value="Asia/Singapore">Asia/Singapore</option>
+              <option value="Asia/Taipei">Asia/Taipei</option>
+              <option value="Asia/Shanghai">Asia/Shanghai</option>
+              <option value="America/New_York">America/New_York</option>
+              <option value="Europe/London">Europe/London</option>
+              <option value="Australia/Sydney">Australia/Sydney</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="mode">輸出模式</label>
+            <select id="mode">
+              <option value="balanced">基礎平衡</option>
+              <option value="wealth">財運</option>
+              <option value="relationship">感情</option>
+              <option value="mood">情緒</option>
+              <option value="health">健康</option>
+            </select>
+          </div>
+
+          <div class="mirror-box">
+            <strong>對照顯示</strong>
+            <div class="line" id="mirrorPrimary">目前輸入：—</div>
+            <div class="line" id="mirrorSecondary">另一曆法：—</div>
+          </div>
+
+          <div class="btn-row">
+            <button id="analyzeBtn" class="btn-primary" type="button">計算結果</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="stack">
+        <section class="card">
+          <div class="headline">
+            <div>
+              <h2>命盤結果</h2>
+              <p id="resultSummary" class="muted">按下「計算結果」後顯示。</p>
+            </div>
+            <div class="pill-row">
+              <span class="pill" id="modePill">模式：基礎平衡</span>
+              <span class="pill" id="timePill">時間：精確時間</span>
+              <span class="pill" id="tzPill">時區：Asia/Hong_Kong</span>
+            </div>
+          </div>
+          <div class="four-pillars" id="pillarGrid"></div>
+          <div style="height:16px;"></div>
+          <div class="chips" id="analysisChips"></div>
+        </section>
+
+        <section class="card">
+          <h2>八字文字解讀</h2>
+          <div class="paragraphs" id="textBlocks"></div>
+        </section>
+
+        <section class="double-grid">
+          <section class="card result-section">
+            <h2>五行分布</h2>
+            <div class="metrics" id="metricsGrid"></div>
+          </section>
+
+          <section class="card result-section">
+            <h2>衣著建議</h2>
+            <div class="outfit-grid" id="outfitGrid"></div>
+          </section>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/lunar-javascript@1.7.7/lunar.js"></script>
+  <script>
+    const ELEMENT_MAP = {
+      '甲': 'wood', '乙': 'wood', '丙': 'fire', '丁': 'fire', '戊': 'earth', '己': 'earth',
+      '庚': 'metal', '辛': 'metal', '壬': 'water', '癸': 'water',
+      '子': 'water', '丑': 'earth', '寅': 'wood', '卯': 'wood', '辰': 'earth', '巳': 'fire',
+      '午': 'fire', '未': 'earth', '申': 'metal', '酉': 'metal', '戌': 'earth', '亥': 'water'
+    };
+
+    const ELEMENT_LABEL = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+    const COLOR_MAP = {
+      wood: ['綠', '深綠', '橄欖綠'],
+      fire: ['紅', '粉紅', '紫', '酒紅'],
+      earth: ['米白', '杏色', '卡其', '啡'],
+      metal: ['白', '灰', '銀', '香檳金'],
+      water: ['黑', '深藍', '海軍藍']
+    };
+    const MATERIAL_MAP = {
+      wood: ['棉', '麻', '自然纖維'],
+      fire: ['絲', '亮面布料', '細緻光澤材質'],
+      earth: ['麂皮', '厚棉', '羊毛'],
+      metal: ['不鏽鋼', '霧面金屬', '銀色金屬'],
+      water: ['皮革', '光滑布料', '柔順垂感材質']
+    };
+    const MODE_LABEL = {
+      balanced: '基礎平衡', wealth: '財運', relationship: '感情', mood: '情緒', health: '健康'
+    };
+    const MODE_BIAS = {
+      balanced: [],
+      wealth: ['earth', 'metal'],
+      relationship: ['fire', 'wood'],
+      mood: ['earth', 'water'],
+      health: ['wood', 'earth']
+    };
+    const DAYMASTER_PROFILE = {
+      wood: '木日主通常較重視生長、理念與伸展感，穿搭適合有線條感與自然感的配色。',
+      fire: '火日主通常較著重表達、能量與存在感，穿搭適合有溫度和焦點的色系。',
+      earth: '土日主通常偏向穩定、承托與安全感，穿搭適合厚實、溫和、落地的方向。',
+      metal: '金日主通常偏向俐落、秩序與界線感，穿搭適合乾淨、克制、精準的視覺。',
+      water: '水日主通常偏向流動、應變與思考，穿搭適合有層次、深淺過渡與質感的組合。'
+    };
+    const LUCK_HINTS = {
+      wealth: { wood: '財運模式下，不宜只追求冷感深色，可加入能承托結果的土與金。', fire: '財運模式下，火的曝光感可用，但仍需土來承接與落袋。', earth: '財運模式下，土能幫助穩定、承托、守財與轉化結果。', metal: '財運模式下，金有利結構、效率與成果呈現，但過量會顯得太硬。', water: '財運模式下，水不宜過量，否則容易只有流動而欠缺承接。'},
+      relationship: { wood: '感情模式下，木可提升柔和、生機與互動感。', fire: '感情模式下，火有助吸引力、暖度與被注意感。', earth: '感情模式下，土能帶來穩定與可依賴的氛圍。', metal: '感情模式下，金宜少量，不宜太冷峻。', water: '感情模式下，水可增柔和，但不宜太陰沉。'},
+      mood: { wood: '情緒模式下，木有助舒展，但太多會令心神散。', fire: '情緒模式下，火宜點綴，不宜太刺激。', earth: '情緒模式下，土通常最有助穩定與落地。', metal: '情緒模式下，金過多時容易增加壓迫與緊繃感。', water: '情緒模式下，水可柔化，但過量時會加重沉感。'},
+      health: { wood: '健康模式下，木常代表恢復、生長與循環。', fire: '健康模式下，火宜適量，不宜過燥。', earth: '健康模式下，土有助建立穩定節奏與承托。', metal: '健康模式下，金可提升規律，但不宜過硬。', water: '健康模式下，水可保留流動感，但應避免過寒。'},
+      balanced: { wood: '平衡模式下，木主要用來補足生發與彈性。', fire: '平衡模式下，火主要用來補足溫度與表現力。', earth: '平衡模式下，土主要用來補足穩定與承托。', metal: '平衡模式下，金主要用來補足結構與俐落。', water: '平衡模式下，水主要用來補足流動與思考。'}
+    };
+
+    const SHICHEN_LIST = [
+      { key: '子', label: '子時', startHour: 23 },
+      { key: '丑', label: '丑時', startHour: 1 },
+      { key: '寅', label: '寅時', startHour: 3 },
+      { key: '卯', label: '卯時', startHour: 5 },
+      { key: '辰', label: '辰時', startHour: 7 },
+      { key: '巳', label: '巳時', startHour: 9 },
+      { key: '午', label: '午時', startHour: 11 },
+      { key: '未', label: '未時', startHour: 13 },
+      { key: '申', label: '申時', startHour: 15 },
+      { key: '酉', label: '酉時', startHour: 17 },
+      { key: '戌', label: '戌時', startHour: 19 },
+      { key: '亥', label: '亥時', startHour: 21 }
+    ];
+
+    const state = {
+      calendarType: 'solar',
+      timeMode: 'exact'
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function initSelects() {
+      for (let y = 1900; y <= 2100; y++) $('yearSelect').append(new Option(String(y), String(y)));
+      for (let m = 1; m <= 12; m++) $('monthSelect').append(new Option(String(m).padStart(2, '0'), String(m)));
+      for (let d = 1; d <= 31; d++) $('daySelect').append(new Option(String(d).padStart(2, '0'), String(d)));
+      for (let h = 0; h <= 23; h++) $('hourSelect').append(new Option(String(h).padStart(2, '0'), String(h)));
+      for (let min = 0; min <= 59; min++) $('minuteSelect').append(new Option(String(min).padStart(2, '0'), String(min)));
+      SHICHEN_LIST.forEach(item => $('shichenSelect').append(new Option(item.label, item.key)));
+    }
+
+    function pad(v) { return String(v).padStart(2, '0'); }
+
+    function daysInMonth(year, month, calendarType) {
+      if (calendarType === 'solar') return new Date(year, month, 0).getDate();
+      return 30;
+    }
+
+    function refreshDayOptions() {
+      const year = Number($('yearSelect').value || 1980);
+      const month = Number($('monthSelect').value || 1);
+      const current = Number($('daySelect').value || 1);
+      const max = daysInMonth(year, month, state.calendarType);
+      $('daySelect').innerHTML = '';
+      for (let d = 1; d <= max; d++) $('daySelect').append(new Option(pad(d), String(d)));
+      $('daySelect').value = String(Math.min(current, max));
+    }
+
+    function setCalendarType(type) {
+      state.calendarType = type;
+      $('solarBtn').classList.toggle('active', type === 'solar');
+      $('lunarBtn').classList.toggle('active', type === 'lunar');
+      refreshDayOptions();
+      updateMirror();
+    }
+
+    function setTimeMode(mode) {
+      state.timeMode = mode;
+      $('exactTimeBtn').classList.toggle('active', mode === 'exact');
+      $('shichenBtn').classList.toggle('active', mode === 'shichen');
+      $('exactTimeFields').classList.toggle('hidden', mode !== 'exact');
+      $('shichenFields').classList.toggle('hidden', mode !== 'shichen');
+      updateMirror();
+    }
+
+    function getHourMinuteFromInput() {
+      if (state.timeMode === 'exact') {
+        return {
+          hour: Number($('hourSelect').value),
+          minute: Number($('minuteSelect').value),
+          note: `精確時間 ${pad($('hourSelect').value)}:${pad($('minuteSelect').value)}`
+        };
+      }
+      const selected = SHICHEN_LIST.find(x => x.key === $('shichenSelect').value) || SHICHEN_LIST[8];
+      let hour = selected.startHour + 1;
+      if (selected.key === '子') hour = 0;
+      return { hour, minute: 0, note: `只知${selected.label}，以中位時間 ${pad(hour)}:00 計算` };
+    }
+
+    function getShichenByHourMinute(hour, minute) {
+      const total = hour * 60 + minute;
+      if (total >= 23 * 60 || total < 1 * 60) return { key: '子', label: '子時' };
+      if (total < 3 * 60) return { key: '丑', label: '丑時' };
+      if (total < 5 * 60) return { key: '寅', label: '寅時' };
+      if (total < 7 * 60) return { key: '卯', label: '卯時' };
+      if (total < 9 * 60) return { key: '辰', label: '辰時' };
+      if (total < 11 * 60) return { key: '巳', label: '巳時' };
+      if (total < 13 * 60) return { key: '午', label: '午時' };
+      if (total < 15 * 60) return { key: '未', label: '未時' };
+      if (total < 17 * 60) return { key: '申', label: '申時' };
+      if (total < 19 * 60) return { key: '酉', label: '酉時' };
+      if (total < 21 * 60) return { key: '戌', label: '戌時' };
+      return { key: '亥', label: '亥時' };
+    }
+
+    function formatSolar(y, m, d, h, min) {
+      const shi = getShichenByHourMinute(h, min);
+      return `${y}-${pad(m)}-${pad(d)} ${pad(h)}:${pad(min)}（${shi.label} ${pad(min)}分）`;
+    }
+
+    function formatLunarObj(lunar, h, min) {
+      const shi = getShichenByHourMinute(h, min);
+      return `農曆 ${lunar.getYear()}年${lunar.getMonth()}月${lunar.getDay()}日 ${pad(h)}${shi.label} ${pad(min)}分`;
+    }
+
+    function buildSolarFromInput() {
+      if (!window.Solar || !window.Lunar) throw new Error('曆法庫未成功載入，請檢查 CDN 或網絡。');
+      const year = Number($('yearSelect').value);
+      const month = Number($('monthSelect').value);
+      const day = Number($('daySelect').value);
+      const { hour, minute, note } = getHourMinuteFromInput();
+      let solar;
+      if (state.calendarType === 'solar') {
+        solar = Solar.fromYmdHms(year, month, day, hour, minute, 0);
+      } else {
+        const lunar = Lunar.fromYmdHms(year, month, day, hour, minute, 0);
+        solar = lunar.getSolar();
+      }
+      return { solar, inputYear: year, inputMonth: month, inputDay: day, hour, minute, note };
+    }
+
+    function updateMirror() {
+      try {
+        const { solar, inputYear, inputMonth, inputDay, hour, minute } = buildSolarFromInput();
+        const lunar = solar.getLunar();
+        if (state.calendarType === 'solar') {
+          $('mirrorPrimary').textContent = `目前輸入：新曆 ${inputYear}-${pad(inputMonth)}-${pad(inputDay)} ${pad(hour)}:${pad(minute)}${state.timeMode === 'shichen' ? '（只知時辰模式）' : ''}`;
+          $('mirrorSecondary').textContent = `農曆對照：${formatLunarObj(lunar, hour, minute)}`;
+        } else {
+          $('mirrorPrimary').textContent = `目前輸入：農曆 ${inputYear}年${inputMonth}月${inputDay}日 ${pad(hour)}:${pad(minute)}${state.timeMode === 'shichen' ? '（只知時辰模式）' : ''}`;
+          $('mirrorSecondary').textContent = `新曆對照：${formatSolar(solar.getYear(), solar.getMonth(), solar.getDay(), hour, minute)}`;
+        }
+      } catch (err) {
+        $('mirrorPrimary').textContent = '目前輸入：—';
+        $('mirrorSecondary').textContent = `另一曆法：${err.message}`;
+      }
+    }
+
+    function elementState(value) {
+      if (value === 0) return { label: '極缺', className: 'state-low' };
+      if (value === 1) return { label: '偏少', className: 'state-low' };
+      if (value === 2) return { label: '平衡', className: 'state-ok' };
+      if (value === 3) return { label: '偏多', className: 'state-high' };
+      return { label: '過多', className: 'state-high' };
+    }
+
+    function toCountResult(pillars) {
+      const counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+      pillars.join('').split('').forEach(char => {
+        const element = ELEMENT_MAP[char];
+        if (element) counts[element] += 1;
+      });
+      return counts;
+    }
+
+    function getDayMaster(dayPillar) {
+      const stem = dayPillar.charAt(0);
+      return { stem, element: ELEMENT_MAP[stem], label: `${stem}${ELEMENT_LABEL[ELEMENT_MAP[stem]]}` };
+    }
+
+    function chooseSupports(counts, dayMasterElement, mode) {
+      const avoid = Object.entries(counts)
+        .filter(([key, value]) => value >= 3 || (key === dayMasterElement && value >= 2))
+        .map(([key]) => key);
+
+      const ranking = Object.entries(counts)
+        .sort((a, b) => {
+          if (a[1] !== b[1]) return a[1] - b[1];
+          const aBias = MODE_BIAS[mode].includes(a[0]) ? -1 : 0;
+          const bBias = MODE_BIAS[mode].includes(b[0]) ? -1 : 0;
+          if (aBias !== bBias) return aBias - bBias;
+          return a[0].localeCompare(b[0]);
+        })
+        .map(([key]) => key);
+
+      let primary = ranking[0];
+      let secondary = ranking.find(v => v !== primary) || ranking[1];
+      if (counts[dayMasterElement] < 2 && !MODE_BIAS[mode].length) {
+        primary = dayMasterElement;
+        secondary = ranking.find(v => v !== primary) || secondary;
+      }
+      if (MODE_BIAS[mode].length) {
+        const biasPrimary = MODE_BIAS[mode].find(v => counts[v] <= 2 && v !== dayMasterElement);
+        if (biasPrimary) {
+          secondary = primary;
+          primary = biasPrimary;
+        }
+      }
+      if (primary === secondary) secondary = ranking.find(v => v !== primary) || secondary;
+      return { primary, secondary, avoid: [...new Set(avoid)] };
+    }
+
+    function makeOutfit(strategy) {
+      const { primary, secondary, avoid } = strategy;
+      return {
+        top: {
+          title: '上衣',
+          items: [
+            `主色：${COLOR_MAP[primary].slice(0, 3).join(' / ')}`,
+            `材質：${MATERIAL_MAP[primary].slice(0, 2).join(' / ')}`,
+            `方向：讓上身成為主補五行焦點`
+          ]
+        },
+        bottom: {
+          title: '下身',
+          items: [
+            `副色：${COLOR_MAP[secondary].slice(0, 3).join(' / ')}`,
+            `材質：${MATERIAL_MAP[secondary].slice(0, 2).join(' / ')}`,
+            `方向：用副補五行平衡整體視覺`
+          ]
+        },
+        shoes: {
+          title: '鞋',
+          items: [
+            `穩定色：${COLOR_MAP[primary].slice(0, 2).join(' / ')}`,
+            `材質：${MATERIAL_MAP[primary][0]}`,
+            `方向：鞋可重複主補五行，增加落地感`
+          ]
+        },
+        accessories: {
+          title: '配飾',
+          items: avoid.includes('metal')
+            ? [`建議：${COLOR_MAP[secondary].slice(0, 2).join(' / ')}`, `材質：${MATERIAL_MAP[secondary][0]}`, '方向：避免再強化金元素']
+            : ['建議：銀 / 灰 / 霧面金屬', '材質：不鏽鋼 / 低反光金屬', '方向：保持俐落但不要過度搶眼']
+        }
+      };
+    }
+
+    function generateTextBlocks(dayMaster, counts, strategy, mode, pillars, summaryInfo) {
+      const lows = Object.entries(counts).filter(([,v]) => v <= 1).map(([k]) => ELEMENT_LABEL[k]);
+      const highs = Object.entries(counts).filter(([,v]) => v >= 3).map(([k]) => ELEMENT_LABEL[k]);
+      const lowText = lows.length ? lows.join('、') : '沒有明顯偏少的五行';
+      const highText = highs.length ? highs.join('、') : '沒有明顯偏多的五行';
+      const modeText = MODE_LABEL[mode];
+      const primaryText = ELEMENT_LABEL[strategy.primary];
+      const secondaryText = ELEMENT_LABEL[strategy.secondary];
+      const avoidText = strategy.avoid.length ? strategy.avoid.map(v => ELEMENT_LABEL[v]).join('、') : '沒有明顯需要大幅避開的五行';
+
+      return [
+        {
+          title: '基本八字輪廓',
+          text: `你的四柱為 ${pillars.join(' / ')}，日主是「${dayMaster.label}」。${DAYMASTER_PROFILE[dayMaster.element]} 這代表系統會先把「${dayMaster.label}」當作人格核心，再用其餘七字的五行分布判斷整體偏向。`
+        },
+        {
+          title: '五行結構解讀',
+          text: `就表面八字而言，目前偏少的是 ${lowText}；偏多的是 ${highText}。因此系統在不過度複雜化的前提下，優先把「${primaryText}」視為主補方向，再用「${secondaryText}」作副補。需要控制的方向為 ${avoidText}。`
+        },
+        {
+          title: `「${modeText}」模式下的穿搭邏輯`,
+          text: `${LUCK_HINTS[mode][strategy.primary]} 因此建議上衣與鞋優先使用 ${primaryText} 系顏色與材質，下身再用 ${secondaryText} 去拉回平衡。這樣做的好處，是視覺焦點與身體承托方向一致，不會只剩下顏色堆砌。`
+        },
+        {
+          title: '實際造型建議',
+          text: `你可以把今天的穿搭理解為：上身做主題、下身做平衡、鞋做落地、配飾做收尾。${summaryInfo.timeNote}；輸入採用${state.calendarType === 'solar' ? '新曆' : '農曆'}解讀，系統同時已產生另一曆法對照，方便你核對。`
+        }
+      ];
+    }
+
+    function updatePillars(pillars) {
+      const grid = $('pillarGrid');
+      const labels = ['年柱', '月柱', '日柱', '時柱'];
+      grid.innerHTML = pillars.map((p, i) => `<div class="pillar"><div class="pillar-title">${labels[i]}</div><div class="pillar-value">${p}</div></div>`).join('');
+    }
+
+    function updateMetrics(counts) {
+      $('metricsGrid').innerHTML = ['wood','fire','earth','metal','water'].map(key => {
+        const stateObj = elementState(counts[key]);
+        return `<div class="metric"><div class="key">${ELEMENT_LABEL[key]}</div><div class="num">${counts[key]}</div><div class="state ${stateObj.className}">${stateObj.label}</div></div>`;
+      }).join('');
+    }
+
+    function updateChips(dayMaster, strategy) {
+      $('analysisChips').innerHTML = `
+        <span class="chip">日主：${dayMaster.label}</span>
+        <span class="chip">主補：${ELEMENT_LABEL[strategy.primary]}</span>
+        <span class="chip">副補：${ELEMENT_LABEL[strategy.secondary]}</span>
+        <span class="chip">避免：${strategy.avoid.length ? strategy.avoid.map(v => ELEMENT_LABEL[v]).join('、') : '無明顯避免'}</span>
+      `;
+    }
+
+    function updateOutfit(outfit) {
+      $('outfitGrid').innerHTML = Object.values(outfit).map(section => `
+        <div class="outfit-card">
+          <h4>${section.title}</h4>
+          <ul class="clean">${section.items.map(item => `<li>${item}</li>`).join('')}</ul>
+        </div>`).join('');
+    }
+
+    function updateTextBlocks(blocks) {
+      $('textBlocks').innerHTML = blocks.map(block => `
+        <div class="paragraph-card">
+          <h4>${block.title}</h4>
+          <p class="muted">${block.text}</p>
+        </div>`).join('');
+    }
+
+    function analyze() {
+      try {
+        const mode = $('mode').value;
+        const tz = $('timezone').value;
+        const { solar, inputYear, inputMonth, inputDay, hour, minute, note } = buildSolarFromInput();
+        const lunar = solar.getLunar();
+        const eightChar = lunar.getEightChar();
+        const pillars = [eightChar.getYear(), eightChar.getMonth(), eightChar.getDay(), eightChar.getTime()];
+        const counts = toCountResult(pillars);
+        const dayMaster = getDayMaster(pillars[2]);
+        const strategy = chooseSupports(counts, dayMaster.element, mode);
+        const outfit = makeOutfit(strategy);
+        const textBlocks = generateTextBlocks(dayMaster, counts, strategy, mode, pillars, { timeNote: note });
+
+        updatePillars(pillars);
+        updateMetrics(counts);
+        updateChips(dayMaster, strategy);
+        updateOutfit(outfit);
+        updateTextBlocks(textBlocks);
+
+        const primarySummary = state.calendarType === 'solar'
+          ? `新曆 ${inputYear}-${pad(inputMonth)}-${pad(inputDay)} ${pad(hour)}:${pad(minute)}`
+          : `農曆 ${inputYear}年${inputMonth}月${inputDay}日 ${pad(hour)}:${pad(minute)}`;
+
+        $('resultSummary').textContent = `${primarySummary} ｜ 日主 ${dayMaster.label} ｜ ${note}`;
+        $('modePill').textContent = `模式：${MODE_LABEL[mode]}`;
+        $('timePill').textContent = `時間：${state.timeMode === 'exact' ? '精確時間' : '只知時辰'}`;
+        $('tzPill').textContent = `時區：${tz}`;
+
+        const output = {
+          input: {
+            calendar_type: state.calendarType,
+            year: inputYear,
+            month: inputMonth,
+            day: inputDay,
+            time_mode: state.timeMode,
+            exact_time: state.timeMode === 'exact' ? `${pad(hour)}:${pad(minute)}` : null,
+            shichen_only: state.timeMode === 'shichen' ? $('shichenSelect').value : null,
+            timezone: tz
+          },
+          counterpart: state.calendarType === 'solar'
+            ? { lunar: formatLunarObj(lunar, hour, minute) }
+            : { solar: formatSolar(solar.getYear(), solar.getMonth(), solar.getDay(), hour, minute) },
+          pillars: { year: pillars[0], month: pillars[1], day: pillars[2], hour: pillars[3] },
+          day_master: dayMaster.label,
+          five_elements_surface: counts,
+          analysis: {
+            primary_support: strategy.primary,
+            secondary_support: strategy.secondary,
+            avoid: strategy.avoid,
+            mode
+          },
+          outfit,
+          text_blocks: textBlocks,
+          notes: [
+            '年柱採立春分界，月柱採節氣切換。',
+            '五行統計只計天干地支表面 8 字，不計藏干、真太陽時與強弱權重。',
+            '若只知時辰，系統以該時辰中位時間作排盤，目標是穩定取得時柱。'
+          ]
+        };
+
+      } catch (err) {
+        $('resultSummary').textContent = '計算失敗';
+        $('jsonOutput').textContent = err.stack || err.message;
+        updateTextBlocks([{ title: '錯誤訊息', text: err.message }]);
+      }
+    }
+
+    function wireEvents() {
+      $('solarBtn').addEventListener('click', () => setCalendarType('solar'));
+      $('lunarBtn').addEventListener('click', () => setCalendarType('lunar'));
+      $('exactTimeBtn').addEventListener('click', () => setTimeMode('exact'));
+      $('shichenBtn').addEventListener('click', () => setTimeMode('shichen'));
+      ['yearSelect','monthSelect','daySelect','hourSelect','minuteSelect','shichenSelect','timezone','mode'].forEach(id => {
+        $(id).addEventListener('change', () => {
+          if (id === 'yearSelect' || id === 'monthSelect') refreshDayOptions();
+          updateMirror();
+        });
+      });
+      $('analyzeBtn').addEventListener('click', analyze);
+    }
+
+    initSelects();
+    $('yearSelect').value = '1980';
+    $('monthSelect').value = '1';
+    refreshDayOptions();
+    $('daySelect').value = '1';
+    $('hourSelect').value = '0';
+    $('minuteSelect').value = '0';
+    $('shichenSelect').value = '子';
+    wireEvents();
+    setCalendarType('solar');
+    setTimeMode('shichen');
+    updateMirror();
+    window.addEventListener('load', analyze);
+  </script>
+</body>
+</html>
